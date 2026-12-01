@@ -25,26 +25,27 @@
             New
           </a>
         </div>
-        <div class="col-1">
-          <a type="button" class="btn btn-secondary btn-md" href="#">
-            Edit
-          </a>
-        </div>
+<!--        <div class="col-1">-->
+<!--          <a type="button" class="btn btn-secondary btn-md" href="#">-->
+<!--            Edit-->
+<!--          </a>-->
+<!--        </div>-->
       </div>
     </div>
     <div class="col">
       <div class="row justify-content-end">
-        <div class="col-3">
+        <div class="col-4 text-end">
           <label>Sorted by <code>{{ sort_by.upper() }}</code></label>
         </div>
         <div class="col-3">
           <div class="dropdown">
             <button class="btn btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              Options
+              Sort Type
             </button>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="{{ url_for('data.database', sort_by='date') }}">Date Applied</a></li>
               <li><a class="dropdown-item" href="{{ url_for('data.database', sort_by='company') }}">Company Name</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('data.database', sort_by='date') }}">Date Applied</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('data.database', sort_by='location') }}">Location</a></li>
               <li><a class="dropdown-item" href="{{ url_for('data.database', sort_by='role') }}">Role Title</a></li>
             </ul>
           </div>

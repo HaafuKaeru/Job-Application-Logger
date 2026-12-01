@@ -19,3 +19,14 @@ class ManualEntry(FlaskForm):
     url_manual = URLField("Job Posting Link", validators=[InputRequired(), URL()])
     is_recruiter_manual = SelectField("Is this from a Recruiting company?", choices=["No", "Yes"], default="No")
     submit = SubmitField("Submit")
+
+
+class EditEntry(FlaskForm):
+    company = StringField("Company Name", validators=[InputRequired()])
+    role = StringField("Role Title", validators=[InputRequired()])
+    location = StringField("Job Location", validators=[InputRequired()])
+    website = StringField("Job Board Website", validators=[InputRequired()])
+    url = URLField("Job Posting Link", validators=[InputRequired(), URL()])
+    cv_stage = StringField("Did you pass the CV stage?")
+    interview_stage = StringField("Did you get any interview?")
+    submit = SubmitField("Confirm Changes")

@@ -1,6 +1,6 @@
 from flask import Flask, render_template
 from flask_bootstrap import Bootstrap5
-from sql import DataSet
+from sql import dataset
 from forms import AutoEntry, ManualEntry
 from data_manager import data
 
@@ -11,7 +11,6 @@ app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///job-listings.db'
 
 Bootstrap5(app)
-dataset = DataSet()
 db = dataset.db
 db.init_app(app)
 
@@ -25,15 +24,15 @@ with app.app_context():
 def home():
     total = dataset.count_all()
     ghosted = dataset.count_ghosted()
-    cv_accepted = dataset.count_cv_accepted()
+    cv_rejected = dataset.count_cv_rejected()
     interviews = dataset.count_interviews()
     info = {
         "total": total,
         "ghosted": ghosted,
-        "cv_accepted": cv_accepted,
+        "cv_rejected": cv_rejected,
         "interviews": interviews,
     }
-    return render_template("index.html", **info)
+    return render_template("index.html", sort=dataset.sorted_by, **info)
 
 
 @app.route("/stats")
@@ -46,7 +45,7 @@ def tools():
     return render_template("tools.html")
 
 
-@app.route("/tools/add")
+@app.route("/tools/database/add")
 def add():
     return render_template("add.html", auto_form=AutoEntry(), manual_form=ManualEntry())
 

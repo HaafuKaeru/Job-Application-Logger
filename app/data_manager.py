@@ -1,6 +1,6 @@
 from flask import Blueprint, redirect, url_for, render_template, request
-from sql import JobListing, DataSet
-from forms import AutoEntry, ManualEntry
+from sql import JobListing, dataset
+from forms import AutoEntry, ManualEntry, EditEntry
 from web_scraper import LinkedinScraper, IndeedScraper, TotalJobsScraper, ReedScraper, WelcomeToTheJungleScraper
 from date_calculator import DateCalculator
 from logger import logger
@@ -8,13 +8,12 @@ import csv
 import datetime as dt
 
 
-dataset = DataSet()
 db = dataset.db
 data = Blueprint("data", __name__)
 
 
-@data.route("/import_csv")
-def import_csv():
+@data.route("/tools/import-from-csv")
+def import_from_csv():
     filename = "job_applications.csv"
     with open(filename, newline="") as csvfile:
         file_reader = csv.reader(csvfile)
@@ -29,20 +28,20 @@ def import_csv():
     return redirect(url_for("tools"))
 
 
+@data.route("/tools/export-to-csv")
+def export_to_csv():
+    # TODO: implement csv exporter
+    pass
+
+
 @data.route("/tools/database")
 def database():
-    sort_by = request.args.get("sort_by")
-    table = []
-    if sort_by == "date":
-        table = dataset.sort_by(JobListing.date)
-    if sort_by == "company":
-        table = dataset.sort_by(JobListing.company)
-    if sort_by == "role":
-        table = dataset.sort_by(JobListing.role)
-    return render_template("database.html", table=table, sort_by=sort_by)
+    sort = request.args.get("sort_by")
+    table = dataset.sort_by(sort)
+    return render_template("database.html", table=table, sort_by=dataset.sorted_by)
 
 
-@data.route("/tools/add", methods=['POST'])
+@data.route("/tools/database/add", methods=['POST'])
 def add_auto():
     auto_form = AutoEntry()
     # if auto_form.scrape.data and auto_form.validate():
@@ -89,12 +88,12 @@ def add_auto():
         changes = db.session.commit()
         print(changes)
         logger.info("New job application entry added.")
-        return redirect(url_for("data.database", sort_by="date"))
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
 
     return render_template("add.html", auto_form=auto_form, manual_form=ManualEntry())
 
 
-@data.route("/tools/add", methods=['POST'])
+@data.route("/tools/database/add", methods=['POST'])
 def add_manual():
     # TODO: not working
     manual_form = ManualEntry()
@@ -102,6 +101,43 @@ def add_manual():
         print("manual validated")
         return redirect(url_for("data.database", sort_by="date"))
     return render_template("add.html", auto_form=AutoEntry(), manual_form=manual_form)
+
+
+@data.route("/tools/database/edit", methods=['GET', 'POST'])
+def edit():
+    _id = request.args.get("id")
+    entry_to_edit = db.get_or_404(JobListing, _id)
+    edit_form = EditEntry(
+        company = entry_to_edit.company,
+        role = entry_to_edit.role,
+        location = entry_to_edit.location,
+        website = entry_to_edit.site,
+        url = entry_to_edit.link,
+        cv_stage = entry_to_edit.cv_stage,
+        interview_stage = entry_to_edit.interview_stage
+    )
+    if edit_form.validate_on_submit():
+        entry_to_edit.company = edit_form.company.data
+        entry_to_edit.role = edit_form.role.data
+        entry_to_edit.location = edit_form.location.data
+        entry_to_edit.website = edit_form.website.data
+        entry_to_edit.url = edit_form.url.data
+        entry_to_edit.cv_stage = edit_form.cv_stage.data
+        entry_to_edit.interview_stage = edit_form.interview_stage.data
+        db.session.commit()
+        logger.info("Job application entry edited.")
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+    return render_template("edit.html", id=_id, edit_form=edit_form)
+
+
+@data.route("/tools/database/remove")
+def remove():
+    _id = request.args.get("id")
+    entry_to_remove = db.get_or_404(JobListing, _id)
+    db.session.delete(entry_to_remove)
+    db.session.commit()
+    logger.info("Job application entry removed.")
+    return redirect(url_for("data.database", sort_by=dataset.sorted_by))
 
 
 @data.route("/tools/delete")
