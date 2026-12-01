@@ -2,12 +2,9 @@ from bs4 import BeautifulSoup
 import requests
 import os
 import dotenv
-import logging
 from exceptions import *
+from logger import logger
 
-
-logging.basicConfig(format='[%(levelname)s] %(message)s', level=logging.ERROR)
-logger = logging.getLogger(__name__)
 
 dotenv.load_dotenv("../.env")
 USER_AGENT = os.getenv("user_agent")
@@ -19,10 +16,17 @@ class PageScraper:
     Also initialises the SOUP
     """
     def __init__(self, url):
-        self.url = url
+        self.url = self._clean_url(url)
         self.user_agent = USER_AGENT
         self.soup = None
         self._make_soup()
+
+    @staticmethod
+    def _clean_url(url: str) -> str:
+        """
+        Removes any GET request parameters
+        """
+        return url.split("?")[0]
 
     @staticmethod
     def _handle_requests_errors(response: requests.Response) -> None:

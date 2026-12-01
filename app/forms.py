@@ -5,7 +5,7 @@ from wtforms.validators import InputRequired, URL
 
 class AutoEntry(FlaskForm):
     url_auto = URLField("Job Posting Link", validators=[InputRequired(), URL()])
-    is_recruiting_auto = SelectField("Is this from a Recruiting company?", choices=["No", "Yes"], default="No")
+    is_recruiter_auto = SelectField("Is this from a Recruiting company?", choices=["No", "Yes"], default="No")
     scrape = SubmitField("Scrape")
 
 
@@ -17,5 +17,5 @@ class ManualEntry(FlaskForm):
     website_choices = ["Direct", "Linkedin", "Indeed", "totaljobs", "WTTJ", "Reed"]
     website = SelectField("Job Board Website", choices=[*website_choices], validators=[InputRequired()])
     url_manual = URLField("Job Posting Link", validators=[InputRequired(), URL()])
-    is_recruiting_manual = SelectField("Is this from a Recruiting company?", choices=["No", "Yes"], default="No")
+    is_recruiter_manual = SelectField("Is this from a Recruiting company?", choices=["No", "Yes"], default="No")
     submit = SubmitField("Submit")

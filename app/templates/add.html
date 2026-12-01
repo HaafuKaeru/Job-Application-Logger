@@ -27,7 +27,7 @@
             <form action="{{ url_for('data.add_auto') }}" method="post" novalidate>
               {{ auto_form.csrf_token() }}
               {{ render_field(auto_form.url_auto) }}
-              {{ render_field(auto_form.is_recruiting_auto) }}
+              {{ render_field(auto_form.is_recruiter_auto) }}
               {{ render_field(auto_form.scrape) }}
             </form>
           </div>
@@ -42,7 +42,7 @@
               {{ render_field(manual_form.location) }}
               {{ render_field(manual_form.website) }}
               {{ render_field(manual_form.url_manual) }}
-              {{ render_field(manual_form.is_recruiting_manual) }}
+              {{ render_field(manual_form.is_recruiter_manual) }}
               {{ render_field(manual_form.submit) }}
             </form>
           </div>
