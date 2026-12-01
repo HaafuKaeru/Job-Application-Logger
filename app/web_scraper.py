@@ -9,7 +9,7 @@ from exceptions import *
 logging.basicConfig(format='[%(levelname)s] %(message)s', level=logging.ERROR)
 logger = logging.getLogger(__name__)
 
-dotenv.load_dotenv(".env")
+dotenv.load_dotenv("../.env")
 USER_AGENT = os.getenv("user_agent")
 
 

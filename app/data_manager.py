@@ -1,10 +1,12 @@
 from flask import Blueprint, redirect, url_for, render_template, request
-from sql import JobListing, db, db_sort_by
+from sql import JobListing, DataSet
 from forms import AutoEntry, ManualEntry
 import csv
 import datetime as dt
 
 
+dataset = DataSet()
+db = dataset.db
 data = Blueprint("data", __name__)
 
 
@@ -29,11 +31,11 @@ def database():
     sort_by = request.args.get("sort_by")
     table = []
     if sort_by == "date":
-        table = db_sort_by(JobListing.date)
+        table = dataset.sort_by(JobListing.date)
     if sort_by == "company":
-        table = db_sort_by(JobListing.company)
+        table = dataset.sort_by(JobListing.company)
     if sort_by == "role":
-        table = db_sort_by(JobListing.role)
+        table = dataset.sort_by(JobListing.role)
     return render_template("database.html", table=table, sort_by=sort_by)
 
 

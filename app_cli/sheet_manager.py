@@ -3,7 +3,7 @@ import os
 import dotenv
 
 
-dotenv.load_dotenv(".env")
+dotenv.load_dotenv("../.env")
 SHEETY_API_BEARER_TOKEN = os.getenv("sheety_job_applications_api_bearer_token")
 SHEETY_API_URL = os.getenv("sheety_job_applications_api_url")
 

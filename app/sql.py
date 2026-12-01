@@ -22,27 +22,32 @@ class JobListing(db.Model):
     interview_stage: Mapped[str] = mapped_column(String, nullable=True)
 
 
-# helper functions
+class DataSet:
+    """
+    Class used to access db, bundled with some query functions
+    """
+    def __init__(self):
+        self.db = db
 
-def db_sort_by(key) -> list[JobListing]:
-    table = []
-    for entry in db.session.query(JobListing).order_by(key):
-        table.append(entry)
-    return table
+    def sort_by(self, key) -> list[JobListing]:
+        table = []
+        for entry in self.db.session.query(JobListing).order_by(key):
+            table.append(entry)
+        return table
 
-def db_count_all() -> int:
-    return db.session.query(JobListing.id).count()
+    def count_all(self) -> int:
+        return self.db.session.query(JobListing.id).count()
 
-def db_count_ghosted() -> int:
-    results = db.session.execute(
-        db.select(JobListing).where(or_(JobListing.cv_stage == "", JobListing.cv_stage.contains("?")))
-    )
-    return len(list(results.scalars()))
+    def count_ghosted(self) -> int:
+        results = self.db.session.execute(
+            self.db.select(JobListing).where(or_(JobListing.cv_stage == "", JobListing.cv_stage.contains("?")))
+        )
+        return len(list(results.scalars()))
 
-def db_count_cv_accepted() -> int:
-    results = db.session.execute(db.select(JobListing).where(JobListing.cv_stage == "Yes")).scalars()
-    return len(list(results))
+    def count_cv_accepted(self) -> int:
+        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.cv_stage == "Yes")).scalars()
+        return len(list(results))
 
-def db_count_interviews() -> int:
-    results = db.session.execute(db.select(JobListing).where(JobListing.interview_stage == "Yes")).scalars()
-    return len(list(results))
+    def count_interviews(self) -> int:
+        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_stage == "Yes")).scalars()
+        return len(list(results))
