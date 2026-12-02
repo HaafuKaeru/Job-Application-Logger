@@ -1,9 +1,9 @@
 from bs4 import BeautifulSoup
+from exceptions import *
+from logger import logger
 import requests
 import os
 import dotenv
-from exceptions import *
-from logger import logger
 
 
 dotenv.load_dotenv("../.env")

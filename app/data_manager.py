@@ -1,7 +1,7 @@
 from flask import Blueprint, redirect, url_for, render_template, request
 from sql import JobListing, dataset
 from forms import AutoEntry, ManualEntry, EditEntry
-from web_scraper import LinkedinScraper, IndeedScraper, TotalJobsScraper, ReedScraper, WelcomeToTheJungleScraper
+from web_scraper import LinkedinScraper, TotalJobsScraper, ReedScraper, WelcomeToTheJungleScraper
 from date_calculator import DateCalculator
 from logger import logger
 import csv
@@ -41,18 +41,19 @@ def database():
     return render_template("database.html", table=table, sort_by=dataset.sorted_by)
 
 
+@data.route("/tools/database/add")
+def add():
+    return render_template("add.html", auto_form=AutoEntry())
+
+
 @data.route("/tools/database/add", methods=['POST'])
 def add_auto():
     auto_form = AutoEntry()
-    # if auto_form.scrape.data and auto_form.validate():
-    #     print("ok this works")
     if auto_form.validate_on_submit():
-        print("auto validated")
-        link = auto_form.url_auto.data
+        # check url
+        link = auto_form.url.data
         if "linkedin" in link:
             page_scraper = LinkedinScraper(link)
-        elif "indeed" in link:
-            page_scraper = IndeedScraper(link)
         elif "totaljobs" in link:
             page_scraper = TotalJobsScraper(link)
         elif "reed" in link:
@@ -60,11 +61,11 @@ def add_auto():
         elif "welcome" in link:
             page_scraper = WelcomeToTheJungleScraper(link)
         else:
-            logger.error("Please insert a supported job posting website link")
-            return redirect(url_for("data.add_auto"))
+            logger.error("Automatic web scraping is not supported for this website.")
+            return redirect(url_for("data.add_manual", url=link, is_recruiter=auto_form.is_recruiter.data))
 
         company_name = page_scraper.get_company_name()
-        is_recruiter = auto_form.is_recruiter_auto.data
+        is_recruiter = auto_form.is_recruiter.data
         if is_recruiter.lower() == "yes":
             company_name = f"N/A [{company_name}]"
 
@@ -85,22 +86,43 @@ def add_auto():
             interview_stage = "",
         )
         db.session.add(new_entry)
-        changes = db.session.commit()
-        print(changes)
+        db.session.commit()
         logger.info("New job application entry added.")
         return redirect(url_for("data.database", sort_by=dataset.sorted_by))
 
-    return render_template("add.html", auto_form=auto_form, manual_form=ManualEntry())
+    return render_template("add.html", auto_form=auto_form)
 
 
-@data.route("/tools/database/add", methods=['POST'])
+@data.route("/tools/database/add-manual", methods=['GET', 'POST'])
 def add_manual():
-    # TODO: not working
     manual_form = ManualEntry()
     if manual_form.validate_on_submit():
-        print("manual validated")
-        return redirect(url_for("data.database", sort_by="date"))
-    return render_template("add.html", auto_form=AutoEntry(), manual_form=manual_form)
+
+        url = request.args.get("url")
+        is_recruiter = request.args.get("is_recruiter")
+        company_name = manual_form.company.data
+        if is_recruiter.lower() == "yes":
+            company_name = f"N/A [{company_name}]"
+
+        date_calculator = DateCalculator()
+        date = date_calculator.get_date()
+
+        new_entry = JobListing(
+            company = company_name,
+            role = manual_form.role.data,
+            link = url,
+            location = manual_form.location.data,
+            date = date,
+            site = manual_form.website.data,
+            cv_stage = "",
+            interview_stage = "",
+        )
+        db.session.add(new_entry)
+        db.session.commit()
+        logger.info("New job application entry added.")
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+
+    return render_template("add-manual.html", manual_form=manual_form)
 
 
 @data.route("/tools/database/edit", methods=['GET', 'POST'])

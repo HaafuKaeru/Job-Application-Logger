@@ -1,7 +1,6 @@
 from flask import Flask, render_template
 from flask_bootstrap import Bootstrap5
 from sql import dataset
-from forms import AutoEntry, ManualEntry
 from data_manager import data
 
 
@@ -44,10 +43,6 @@ def stats():
 def tools():
     return render_template("tools.html")
 
-
-@app.route("/tools/database/add")
-def add():
-    return render_template("add.html", auto_form=AutoEntry(), manual_form=ManualEntry())
 
 @app.route("/about")
 def about():
