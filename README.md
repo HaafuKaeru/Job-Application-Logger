@@ -7,4 +7,4 @@ Web scraping with <a href="https://beautiful-soup-4.readthedocs.io/en/latest/">B
 
 Google sheet access with <a href="https://sheety.co/">Sheety API</a>
 
-A Flask-powered web version is coming soon!
+A Flask-powered web version is available <a href="https://github.com/HaafuKaeru/Job-Application-Tracker">here</a>
